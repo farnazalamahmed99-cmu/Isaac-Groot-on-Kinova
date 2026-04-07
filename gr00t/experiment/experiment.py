@@ -175,8 +175,8 @@ def run(config: Config):
     processor = pipeline.return_processor()
     processor.save_pretrained(processor_dir)
 
-    # deepspeed config
-    if config.training.num_gpus > 1 and not config.training.use_ddp:
+    # deepspeed config (multi-GPU or single-GPU memory optimization)
+    if (config.training.num_gpus > 1 and not config.training.use_ddp) or config.training.use_deepspeed_for_memory:
         deepspeed_config = config.get_deepspeed_config()
     else:
         deepspeed_config = None

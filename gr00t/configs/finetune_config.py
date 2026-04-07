@@ -80,6 +80,15 @@ class FinetuneConfig:
     gradient_accumulation_steps: int = 1
     """Number of forward passes to accumulate before performing a backward/update step."""
 
+    gradient_checkpointing: bool = False
+    """If True, use gradient checkpointing to trade compute for memory (reduces VRAM)."""
+
+    optim: str = "adamw_torch"
+    """Optimizer. Use 'paged_adamw_8bit' (requires bitsandbytes) for lower memory."""
+
+    use_deepspeed_offload: bool = False
+    """If True, use DeepSpeed ZeRO-3 with CPU offload for single-GPU memory savings."""
+
     output_dir: str = "./outputs"
     """Directory where model checkpoints, logs, and outputs are saved."""
 

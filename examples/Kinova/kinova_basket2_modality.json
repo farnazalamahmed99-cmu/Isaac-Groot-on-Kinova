@@ -1,0 +1,36 @@
+{
+    "state": {
+        "single_arm": {
+            "start": 0,
+            "end": 6,
+            "original_key": "state"
+        },
+        "gripper": {
+            "start": 6,
+            "end": 7,
+            "original_key": "state"
+        }
+    },
+    "action": {
+        "single_arm": {
+            "start": 0,
+            "end": 6,
+            "original_key": "actions"
+        },
+        "gripper": {
+            "start": 6,
+            "end": 7,
+            "original_key": "actions"
+        }
+    },
+    "video": {
+        "wrist": {
+            "original_key": "kinova_wrist_image"
+        }
+    },
+    "annotation": {
+        "human.task_description": {
+            "original_key": "task_index"
+        }
+    }
+}

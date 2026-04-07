@@ -61,6 +61,8 @@ class TrainingConfig:
 
     # DeepSpeed (default)
     deepspeed_stage: int = 2  # ZeRO stage (1, 2, or 3)
+    deepspeed_offload: bool = False  # If True with stage 3, offload optimizer/params to CPU
+    use_deepspeed_for_memory: bool = False  # Use DeepSpeed even on single GPU for memory savings
     gradient_checkpointing: bool = False
 
     # Transformers loading parameters

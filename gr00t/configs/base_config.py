@@ -71,12 +71,16 @@ class Config:
     def get_deepspeed_config(self) -> dict:
         """Generate DeepSpeed configuration."""
         stage = self.training.deepspeed_stage
+        offload = getattr(self.training, "deepspeed_offload", False)
 
         gr00t_dir = Path(__file__).parent.parent
         if stage == 2:
             config = json.load(open(gr00t_dir / "configs/deepspeed/zero2_config.json"))
         elif stage == 3:
-            config = json.load(open(gr00t_dir / "configs/deepspeed/zero3_config.json"))
+            if offload:
+                config = json.load(open(gr00t_dir / "configs/deepspeed/zero3_offload_config.json"))
+            else:
+                config = json.load(open(gr00t_dir / "configs/deepspeed/zero3_config.json"))
         else:
             raise ValueError(f"Invalid DeepSpeed stage: {stage}")
 
