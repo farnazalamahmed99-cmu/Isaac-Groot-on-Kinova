@@ -365,7 +365,78 @@ To add a new benchmark:
 - **BEHAVIOR**: [Instructions](examples/BEHAVIOR/README.md)
 - **PointNav**: [Instructions](examples/PointNav/README.md)
 - **SO-100**: [Instructions](examples/SO100/README.md)
+- **Kinova**: [Instructions](examples/Kinova/) (see below)
 
+---
+
+## Kinova Arm Integration
+
+This fork adds full support for finetuning and deploying GR00T on a **Kinova Gen3** robotic arm with wrist-mounted camera. The pipeline covers dataset preparation, finetuning, open-loop evaluation, and real-robot deployment.
+
+### Overview
+
+| Component | Path | Description |
+|-----------|------|-------------|
+| Dataset prep | `scripts/prepare_kinova_dataset.py` | Converts Kinova datasets to GR00T-compatible format (adds `modality.json`, `tasks.jsonl`, `episodes.jsonl`) |
+| Modality config | `examples/Kinova/kinova_config.py` | Defines Kinova's state/action space (6-DOF arm + gripper) and camera setup |
+| Modality JSON | `examples/Kinova/kinova_modality.json` | Column mappings for the `kinova-pick-place` dataset (11-DOF) |
+| Modality JSON | `examples/Kinova/kinova_basket2_modality.json` | Column mappings for the `kinova-basket2` dataset (8-DOF) |
+| Evaluation | `examples/Kinova/run_eval.py` | Open-loop evaluation: predicted vs ground-truth action plots |
+| Policy server | `examples/Kinova/run_server.py` | Starts ZMQ policy server with Kinova modality config |
+| Robot client | `examples/Kinova/run_kinova_client.py` | Connects to a real Kinova arm, streams observations to the server, and executes returned actions |
+| Camera check | `examples/Kinova/check_camera.py` | Verifies wrist camera connectivity |
+| DeepSpeed config | `gr00t/configs/deepspeed/zero3_offload_config.json` | ZeRO-3 + CPU offload config for memory-efficient training |
+| Parquet to video | `scripts/parquet_to_videos.py` | Extracts video frames from parquet files for inspection |
+
+### Quick Start
+
+**1. Download the dataset**
+```bash
+huggingface-cli download --repo-type dataset rdoshi21/kinova-pick-place \
+    --local-dir ./demo_data/kinova-pick-place
+```
+
+**2. Prepare the dataset**
+```bash
+python scripts/prepare_kinova_dataset.py --dataset-path demo_data/kinova-pick-place
+```
+
+**3. Fine-tune**
+```bash
+export NUM_GPUS=1
+CUDA_VISIBLE_DEVICES=0 python gr00t/experiment/launch_finetune.py \
+    --base-model-path nvidia/GR00T-N1.6-3B \
+    --dataset-path ./demo_data/kinova-pick-place \
+    --embodiment-tag NEW_EMBODIMENT \
+    --modality-config-path examples/Kinova/kinova_config.py \
+    --num-gpus $NUM_GPUS \
+    --output-dir ./kinova-checkpoints \
+    --max-steps 10000 \
+    --global-batch-size 16
+```
+
+**4. Open-loop evaluation**
+```bash
+python examples/Kinova/run_eval.py \
+    --dataset-path ./demo_data/kinova-pick-place \
+    --model-path ./kinova-checkpoints/checkpoint-10000 \
+    --traj-ids 0 1 2
+```
+
+**5. Deploy on a real Kinova arm**
+```bash
+# Terminal 1: Start policy server
+python examples/Kinova/run_server.py --model-path ./kinova-checkpoints/checkpoint-10000
+
+# Terminal 2: Run the robot client
+python examples/Kinova/run_kinova_client.py \
+    --robot_ip 192.168.2.9 \
+    --lang_instruction "Pick up the object and place it in the basket"
+```
+
+For the full step-by-step guide, see [NEXT_STEPS_KINOVA.md](NEXT_STEPS_KINOVA.md).
+
+---
 
 # Contributing
 
